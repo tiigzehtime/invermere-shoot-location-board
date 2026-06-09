@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Invermere Shoot Location Board</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f2e8;
+        --paper-2: #fffaf0;
+        --ink: #17211f;
+        --muted: #5f6862;
+        --line: #d8d0c0;
+        --lake: #2b6f7b;
+        --forest: #21483c;
+        --clay: #b65f39;
+        --gold: #d89b34;
+        --mist: #e8eef0;
+        --white: #ffffff;
+        --shadow: 0 18px 38px rgba(23, 33, 31, 0.12);
+        --radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page {
+        min-height: 100vh;
+      }
+
+      .hero {
+        position: relative;
+        display: grid;
+        min-height: 72vh;
+        align-items: end;
+        overflow: hidden;
+        background: #14211f;
+      }
+
+      .hero::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        background:
+          linear-gradient(180deg, rgba(20, 33, 31, 0.05), rgba(20, 33, 31, 0.76)),
+          url("https://invermerepanorama.com/wp-content/uploads/2025/12/Downtown-Invermere-Summer-1-scaled.jpg")
+            center 43% / cover;
+        transform: scale(1.01);
+      }
+
+      .hero-inner {
+        position: relative;
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 88px 0 36px;
+      }
+
+      h1 {
+        max-width: 900px;
+        margin: 0 0 18px;
+        color: var(--white);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(48px, 8vw, 118px);
+        font-weight: 500;
+        line-height: 0.92;
+        letter-spacing: 0;
+      }
+
+      .hero-copy {
+        display: flex;
+        max-width: 1000px;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .hero-copy p {
+        max-width: 650px;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 18px;
+        line-height: 1.6;
+      }
+
+      .hero-meta {
+        display: grid;
+        min-width: 220px;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+      }
+
+      .hero-meta strong {
+        color: #fff8e8;
+        font-size: 28px;
+        font-weight: 750;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid rgba(23, 33, 31, 0.1);
+        background: rgba(246, 242, 232, 0.94);
+        backdrop-filter: blur(16px);
+      }
+
+      .toolbar-inner {
+        display: flex;
+        width: min(1180px, calc(100% - 40px));
+        min-height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 0 auto;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .filter-btn {
+        appearance: none;
+        border: 1px solid rgba(23, 33, 31, 0.15);
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.75);
+        color: var(--ink);
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 14px;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          color 160ms ease;
+      }
+
+      .filter-btn:hover,
+      .filter-btn.is-active {
+        border-color: var(--forest);
+        background: var(--forest);
+        color: var(--white);
+      }
+
+      .toolbar-score {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      section {
+        padding: 56px 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      h2 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(34px, 4vw, 58px);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .section-note {
+        max-width: 480px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .location-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .location-card {
+        display: grid;
+        overflow: hidden;
+        border: 1px solid rgba(23, 33, 31, 0.12);
+        border-radius: var(--radius);
+        background: var(--paper-2);
+        box-shadow: var(--shadow);
+      }
+
+      .location-card.is-hidden {
+        display: none;
+      }
+
+      .media {
+        position: relative;
+        min-height: 330px;
+        background: var(--mist);
+      }
+
+      .media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 330px;
+        object-fit: cover;
+      }
+
+      .media::after {
+        position: absolute;
+        inset: auto 0 0;
+        height: 46%;
+        content: "";
+        background: linear-gradient(180deg, rgba(23, 33, 31, 0), rgba(23, 33, 31, 0.55));
+        pointer-events: none;
+      }
+
+      .badges {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        left: 14px;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1;
+        padding: 8px 10px;
+      }
+
+      .badge.primary {
+        background: var(--gold);
+      }
+
+      .badge.warn {
+        background: #ffe0cb;
+        color: #713419;
+      }
+
+      .card-body {
+        display: grid;
+        gap: 18px;
+        padding: 22px;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .score {
+        display: grid;
+        min-width: 72px;
+        justify-items: end;
+        gap: 2px;
+        color: var(--forest);
+        font-weight: 850;
+      }
+
+      .score span {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .score strong {
+        font-size: 28px;
+      }
+
+      .description {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .fact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .fact {
+        border-top: 1px solid var(--line);
+        padding-top: 11px;
+      }
+
+      .fact span {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+
+      .fact strong {
+        display: block;
+        font-size: 15px;
+        line-height: 1.35;
+      }
+
+      .source {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        border-bottom: 1px solid rgba(33, 72, 60, 0.45);
+        color: var(--forest);
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .comparison {
+        overflow: hidden;
+        border: 1px solid rgba(23, 33, 31, 0.12);
+        border-radius: var(--radius);
+        background: var(--paper-2);
+        box-shadow: var(--shadow);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 15px 16px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #eee6d7;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+
+      td {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      td:first-child {
+        color: var(--ink);
+        font-weight: 850;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .scenario-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .scenario {
+        border: 1px solid rgba(23, 33, 31, 0.12);
+        border-radius: var(--radius);
+        background: var(--forest);
+        color: var(--white);
+        padding: 18px;
+      }
+
+      .scenario span {
+        display: block;
+        margin-bottom: 12px;
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 11px;
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+
+      .scenario strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 20px;
+        line-height: 1.15;
+      }
+
+      .scenario p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .route {
+        display: grid;
+        grid-template-columns: 0.75fr 1.25fr;
+        gap: 28px;
+        align-items: start;
+        border-top: 1px solid var(--line);
+        padding-top: 28px;
+      }
+
+      .route-list {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .route-list li {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .route-list b {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--clay);
+        color: var(--white);
+      }
+
+      .route-list strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .route-list span {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 28px 0 44px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 920px) {
+        .hero {
+          min-height: 62vh;
+        }
+
+        .hero-copy,
+        .section-head,
+        .toolbar-inner,
+        .route {
+          align-items: start;
+          flex-direction: column;
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar-inner {
+          padding: 14px 0;
+        }
+
+        .toolbar-score {
+          white-space: normal;
+        }
+
+        .location-grid,
+        .scenario-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .media,
+        .media img {
+          min-height: 280px;
+        }
+
+        .comparison {
+          overflow-x: auto;
+        }
+
+        table {
+          min-width: 760px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .hero-inner,
+        .toolbar-inner,
+        main {
+          width: min(100% - 28px, 1180px);
+        }
+
+        .hero-inner {
+          padding-bottom: 24px;
+        }
+
+        h1 {
+          font-size: 46px;
+        }
+
+        .hero-copy p {
+          font-size: 16px;
+        }
+
+        section {
+          padding: 40px 0;
+        }
+
+        .fact-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .card-body {
+          padding: 18px;
+        }
+
+        h3 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="hero-inner">
+          <h1>Invermere Shoot Location Board</h1>
+          <div class="hero-copy">
+            <p>
+              A practical visual board for choosing backgrounds that show Invermere as a lake
+              town, mountain valley, arts hub, and summer community.
+            </p>
+            <div class="hero-meta" aria-label="Board summary">
+              <span><strong>7</strong> locations</span>
+              <span>Best route: town, lake, wetlands, overlook</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="toolbar" aria-label="Location filters">
+        <div class="toolbar-inner">
+          <div class="filters">
+            <button class="filter-btn is-active" type="button" data-filter="all">All</button>
+            <button class="filter-btn" type="button" data-filter="lake">Lake</button>
+            <button class="filter-btn" type="button" data-filter="town">Town</button>
+            <button class="filter-btn" type="button" data-filter="people">People</button>
+            <button class="filter-btn" type="button" data-filter="nature">Nature</button>
+            <button class="filter-btn" type="button" data-filter="wide">Wide</button>
+            <button class="filter-btn" type="button" data-filter="quiet">Quiet</button>
+          </div>
+          <div class="toolbar-score" id="visible-count">Showing 7 locations</div>
+        </div>
+      </nav>
+
+      <main>
+        <section aria-labelledby="shortlist-title">
+          <div class="section-head">
+            <h2 id="shortlist-title">Shortlist</h2>
+            <p class="section-note">
+              Scores are shoot usefulness, not pure scenery. Weak reference images are flagged so
+              they do not distort the location call.
+            </p>
+          </div>
+
+          <div class="location-grid" id="location-grid">
+            <article class="location-card" data-tags="lake people town">
+              <div class="media">
+                <img
+                  src="https://travelcolumbiavalley.com/wp-content/webp-express/webp-images/uploads/2023/05/fG5ao8xpSbOFlay71Agp_2024_05_16_paddle_board_matloyola_59-1024x683.jpg.webp"
+                  alt="Paddleboarder on Lake Windermere near Kinsmen Beach with mountains behind"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for lake lifestyle</span>
+                  <span class="badge">Strong reference</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Kinsmen Beach</h3>
+                  <div class="score"><span>Score</span><strong>9.2</strong></div>
+                </div>
+                <p class="description">
+                  The strongest all-around Invermere scene: beach energy, paddlers, lake texture,
+                  trees, and mountains without leaving town.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Golden hour or soft morning</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Paddling, dock details, shoreline movement</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Crowds, wind, audio, privacy releases</strong></div>
+                  <div class="fact"><span>Access</span><strong>Easy, near downtown</strong></div>
+                </div>
+                <a class="source" href="https://travelcolumbiavalley.com/columbia-valley-beaches/">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="town lake quiet">
+              <div class="media">
+                <img
+                  src="https://invermerepanorama.com/wp-content/uploads/2017/09/invpan_pynelogs-art-gallery_500x.jpg"
+                  alt="Pynelogs Art Gallery and Cultural Centre exterior in Invermere"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for heritage and arts</span>
+                  <span class="badge warn">Scout better angle</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Pynelogs</h3>
+                  <div class="score"><span>Score</span><strong>7.8</strong></div>
+                </div>
+                <p class="description">
+                  Useful for the artsy, historic side of town. The location is stronger than this
+                  reference photo. Scout for lake, garden, patio, and building layers together.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Late afternoon, shaded exterior</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Gallery sign, garden, cafe, art closeups</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Interior and artwork permissions</strong></div>
+                  <div class="fact"><span>Access</span><strong>Easy, next to Kinsmen area</strong></div>
+                </div>
+                <a class="source" href="https://invermerepanorama.com/news/listing/pynelogs-art-gallery/">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="town people">
+              <div class="media">
+                <img
+                  src="https://invermerepanorama.com/wp-content/uploads/2025/12/Downtown-Invermere-Summer-1-scaled.jpg"
+                  alt="Downtown Invermere shops and street with mountain backdrop"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for town identity</span>
+                  <span class="badge">Strong reference</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Downtown / 7th Ave</h3>
+                  <div class="score"><span>Score</span><strong>8.8</strong></div>
+                </div>
+                <p class="description">
+                  The main fix against generic scenery. Storefronts, walkable streets, cafes, parked
+                  cars, and mountain glimpses make it feel lived-in.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Morning before traffic builds</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Storefront passes, cafe details, street life</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Traffic, parking, shop approval indoors</strong></div>
+                  <div class="fact"><span>Access</span><strong>Easy walking route</strong></div>
+                </div>
+                <a class="source" href="https://invermerepanorama.com/shops-and-art/">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="lake nature quiet">
+              <div class="media">
+                <img
+                  src="https://travelcolumbiavalley.com/wp-content/webp-express/webp-images/uploads/2023/05/James-Chabot-Fall-throwing-rocks-1024x683.jpg.webp"
+                  alt="Calm Lake Windermere view from James Chabot Provincial Park"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for calm lake wides</span>
+                  <span class="badge">Strong reference</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>James Chabot Park</h3>
+                  <div class="score"><span>Score</span><strong>8.6</strong></div>
+                </div>
+                <p class="description">
+                  Cleaner and quieter lake mood than Kinsmen. Better when the video needs reflective
+                  scenery, open water, and a softer family-rec backdrop.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Sunrise, sunset, calm water days</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Boardwalk lines, picnics, paddles, lake wides</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Can feel generic without people or details</strong></div>
+                  <div class="fact"><span>Access</span><strong>Easy, parking can fill</strong></div>
+                </div>
+                <a class="source" href="https://travelcolumbiavalley.com/columbia-valley-beaches/">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="nature quiet wide">
+              <div class="media">
+                <img
+                  src="https://invermerepanorama.com/wp-content/uploads/2026/03/23-Wilmer-Wetlands-Trail-Invermere-BC-Bird-Trail-1200x600.jpg"
+                  alt="Wilmer Wetlands view with people looking over water channels and mountains"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for natural mood</span>
+                  <span class="badge">Strong reference</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Wilmer Wetlands</h3>
+                  <div class="score"><span>Score</span><strong>8.4</strong></div>
+                </div>
+                <p class="description">
+                  The most distinct texture: wetlands, grass, water channels, birds, and quiet
+                  Columbia Valley scale.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Early morning or low evening light</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Reeds, birds, reflections, trail POV, silhouettes</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Sensitive habitat, weather, bugs, mud</strong></div>
+                  <div class="fact"><span>Access</span><strong>Moderate, scout trail conditions</strong></div>
+                </div>
+                <a class="source" href="https://invermerepanorama.com/">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="wide nature">
+              <div class="media">
+                <img
+                  src="https://sonnybou.ca/ssbou2007/swansea04.jpg"
+                  alt="View from Swansea Mountain over Invermere and Lake Windermere"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for establishing scale</span>
+                  <span class="badge warn">Scout better image</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Swansea Mountain</h3>
+                  <div class="score"><span>Score</span><strong>7.6</strong></div>
+                </div>
+                <p class="description">
+                  Valuable for the big "where are we" shot. The reference is dated and gray, so
+                  treat this as a location idea, not a finished look.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>Sunrise, sunset, clear air after weather</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Valley layers, reveal, trail details, launch ridge</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Access road, wind, haze, exposed edges</strong></div>
+                  <div class="fact"><span>Access</span><strong>High clearance may matter</strong></div>
+                </div>
+                <a class="source" href="https://sonnybou.ca/ssbou2007/swansea.html">Photo source</a>
+              </div>
+            </article>
+
+            <article class="location-card" data-tags="town people">
+              <div class="media">
+                <img
+                  src="https://invermerepanorama.com/wp-content/uploads/2017/09/vendors-from-cenotaph-600x600.jpg"
+                  alt="Invermere Farmers and Artists Market tents downtown"
+                />
+                <div class="badges">
+                  <span class="badge primary">Best for community energy</span>
+                  <span class="badge warn">Event timing</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">
+                  <h3>Farmers & Artists Market</h3>
+                  <div class="score"><span>Score</span><strong>8.1</strong></div>
+                </div>
+                <p class="description">
+                  Strong if the story needs locals, browsing, food, crafts, and summer energy.
+                  2026 regular dates are Saturdays, June 13 to Sept 12.
+                </p>
+                <div class="fact-grid">
+                  <div class="fact"><span>Best light</span><strong>First hour Saturday, 9am to 1pm season</strong></div>
+                  <div class="fact"><span>Best shots</span><strong>Hands, vendors, produce, tents, street details</strong></div>
+                  <div class="fact"><span>Risk</span><strong>Audio chaos, releases, vendor approval</strong></div>
+                  <div class="fact"><span>Access</span><strong>Easy, date-dependent</strong></div>
+                </div>
+                <a class="source" href="https://invermerepanorama.com/news/listing/invermere-farmers-and-artists-market/">Photo source</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="compare-title">
+          <div class="section-head">
+            <h2 id="compare-title">Compare</h2>
+            <p class="section-note">
+              Use this when two locations look equally good. The practical risk usually decides the
+              order.
+            </p>
+          </div>
+          <div class="comparison">
+            <table>
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Visual role</th>
+                  <th>Audio risk</th>
+                  <th>Movement shots</th>
+                  <th>Weather sensitivity</th>
+                  <th>Keep / combine</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Kinsmen Beach</td>
+                  <td>Lake lifestyle, summer energy</td>
+                  <td>High if busy</td>
+                  <td>Excellent</td>
+                  <td>Wind matters</td>
+                  <td>Keep</td>
+                </tr>
+                <tr>
+                  <td>Pynelogs</td>
+                  <td>Arts, heritage, cafe texture</td>
+                  <td>Low to medium</td>
+                  <td>Good for walk-ins</td>
+                  <td>Shade helps</td>
+                  <td>Pair with Kinsmen</td>
+                </tr>
+                <tr>
+                  <td>Downtown / 7th Ave</td>
+                  <td>Town identity, storefronts</td>
+                  <td>Medium</td>
+                  <td>Strong</td>
+                  <td>Harsh sun and traffic</td>
+                  <td>Keep</td>
+                </tr>
+                <tr>
+                  <td>James Chabot</td>
+                  <td>Quiet lake wides</td>
+                  <td>Medium on hot days</td>
+                  <td>Moderate</td>
+                  <td>Flat if windy or gray</td>
+                  <td>Keep if lake mood differs</td>
+                </tr>
+                <tr>
+                  <td>Wilmer Wetlands</td>
+                  <td>Natural valley atmosphere</td>
+                  <td>Low</td>
+                  <td>Slow, contemplative</td>
+                  <td>High</td>
+                  <td>Keep</td>
+                </tr>
+                <tr>
+                  <td>Swansea Mountain</td>
+                  <td>Establishing scale</td>
+                  <td>Wind risk</td>
+                  <td>Good hiking approach</td>
+                  <td>High haze/cloud risk</td>
+                  <td>Optional unless clear</td>
+                </tr>
+                <tr>
+                  <td>Farmers Market</td>
+                  <td>Community and people</td>
+                  <td>High</td>
+                  <td>Excellent details</td>
+                  <td>Schedule-dependent</td>
+                  <td>Combine with downtown</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="picks-title">
+          <div class="section-head">
+            <h2 id="picks-title">Best Picks</h2>
+            <p class="section-note">
+              One clear answer per use case. This keeps the shoot from turning into a scenic
+              scavenger hunt.
+            </p>
+          </div>
+          <div class="scenario-grid">
+            <div class="scenario">
+              <span>Golden hour</span>
+              <strong>Kinsmen Beach</strong>
+              <p>Best mix of lake, people, docks, and easy logistics.</p>
+            </div>
+            <div class="scenario">
+              <span>Town vibe</span>
+              <strong>Downtown / 7th Ave</strong>
+              <p>Most important stop if the video needs to feel like Invermere.</p>
+            </div>
+            <div class="scenario">
+              <span>Quiet nature</span>
+              <strong>Wilmer Wetlands</strong>
+              <p>Use for breathing room, texture, and valley mood.</p>
+            </div>
+            <div class="scenario">
+              <span>Wide opener</span>
+              <strong>Swansea Mountain</strong>
+              <p>Worth it only if visibility and access are working for you.</p>
+            </div>
+            <div class="scenario">
+              <span>Community</span>
+              <strong>Farmers Market</strong>
+              <p>Best people scene, but date and audio control matter.</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="route-title">
+          <div class="route">
+            <div>
+              <h2 id="route-title">Shoot Route</h2>
+            </div>
+            <ol class="route-list">
+              <li>
+                <b>1</b>
+                <span><strong>Morning downtown</strong> Storefronts, cafes, walking shots, market if it is running.</span>
+              </li>
+              <li>
+                <b>2</b>
+                <span><strong>Late morning Pynelogs</strong> Arts and heritage texture before beach crowds take over.</span>
+              </li>
+              <li>
+                <b>3</b>
+                <span><strong>Midday James Chabot</strong> Calm lake, boardwalk, shade, and backup waterfront frames.</span>
+              </li>
+              <li>
+                <b>4</b>
+                <span><strong>Golden hour Kinsmen</strong> The strongest lifestyle sequence and easiest final scene.</span>
+              </li>
+              <li>
+                <b>5</b>
+                <span><strong>Optional sunset Swansea</strong> Only if the sky is clear and you have time for access.</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <footer>
+          Built as a private visual planning board. Photos are embedded from their original source
+          pages and linked on each card for attribution and follow-up scouting.
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      const buttons = Array.from(document.querySelectorAll(".filter-btn"));
+      const cards = Array.from(document.querySelectorAll(".location-card"));
+      const count = document.getElementById("visible-count");
+
+      function setFilter(filter) {
+        let visible = 0;
+        cards.forEach((card) => {
+          const tags = card.dataset.tags.split(" ");
+          const show = filter === "all" || tags.includes(filter);
+          card.classList.toggle("is-hidden", !show);
+          if (show) visible += 1;
+        });
+        count.textContent = `Showing ${visible} location${visible === 1 ? "" : "s"}`;
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          buttons.forEach((item) => item.classList.remove("is-active"));
+          button.classList.add("is-active");
+          setFilter(button.dataset.filter);
+        });
+      });
+    </script>
+  </body>
+</html>
